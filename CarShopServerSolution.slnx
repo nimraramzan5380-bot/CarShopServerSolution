@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CarShop/CarShop.csproj" />
+  <Project Path="CarShopServer/CarShopServer.csproj" />
+  <Project Path="CarShopSharedLibrary/CarShopSharedLibrary.csproj" />
+</Solution>

@@ -1,0 +1,6 @@
+@CarShopServer_HostAddress = http://localhost:5211
+
+GET {{CarShopServer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
