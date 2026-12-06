@@ -1,4 +1,5 @@
-
+using CarShopSharedLibrary.Contracts;
+using Microsoft.EntityFrameworkCore;
 namespace CarShopServer
 {
     public class Program
@@ -14,6 +15,19 @@ namespace CarShopServer
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+
+            //starting the connection to the database
+            builder.Services.AddDbContext<CarShopServer.Data.AppdbContest>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string not found)"));
+            });
+
+            builder.Services.AddScoped<Iproduct, CarShopServer.Repositories.ProductRepositories>();
+
+
+
+
+            //ending the connection to the database
 
             var app = builder.Build();
 

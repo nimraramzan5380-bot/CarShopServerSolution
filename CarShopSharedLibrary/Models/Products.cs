@@ -1,11 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;  
-using System.Text;
+﻿
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel;
-using System.Threading.Tasks;
-using System.Data;
 
 namespace CarShopSharedLibrary.Models
 {
@@ -24,6 +19,8 @@ namespace CarShopSharedLibrary.Models
         public string Base64Img { get; set; } = string.Empty;
 
         public int Quantity { get; set; }
+
+        public bool featured { get; set; } = false;
 
         public DateTime DateUploaded { get; set; } = DateTime.Now;
     }
