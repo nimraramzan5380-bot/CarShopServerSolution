@@ -54,33 +54,40 @@
         </div>
     </div>
 </div>
+<MessageDialog @ref="messageDialog" /></MessageDialog>
 
 @code {
-    Products MyProduct = new();
+        Products MyProduct = new();
+MessageDialog? messageDialog;
     public bool ShowSaveButton { get; set; } = true;
     public bool ShowBussyButton { get; set; } = false;
 
     async Task HandleSaveProduct()
     {
         ShowSaveButton = false;
-        ShowBussyButton = true;
-
-        // Call your client product service here to POST MyProduct to CarShopServer
-
-        ShowBussyButton = false;
-        ShowSaveButton = true;
+        ShowBussyButton = !ShowSaveButton;
+        if (string.IsNullOrEmpty(MyProduct.Base64Img))
+        {
+            messageDialog!.SetDialogValues("Error", "Please upload an image for the product.", "error");
+            setMessageDialog();
+            return;
     }
 
     async Task HandleImageUpload(InputFileChangeEventArgs e)
     {
         var file = e.File;
         if (file is null) return;
-
-        // Limit file size to 5 MB to prevent memory errors
         using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
         var buffer = new byte[file.Size];
         await stream.ReadExactlyAsync(buffer);
 
         MyProduct.Base64Img = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+    }
+    private async void setMessageDialog()
+    {
+        await messageDialog!.ShowMessage();
+        ShowBussyButton = false;
+        ShowSaveButton = !ShowBussyButton;
+        StaeteHasChanged();
     }
 }

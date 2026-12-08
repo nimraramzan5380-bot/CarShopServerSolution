@@ -17,7 +17,7 @@ namespace CarShopSharedLibrary.Models
         [Required,DisplayName(" Product Image ")]
 
         public string Base64Img { get; set; } = string.Empty;
-
+        [Required, Range (1,99999)]
         public int Quantity { get; set; }
 
         public bool featured { get; set; } = false;
