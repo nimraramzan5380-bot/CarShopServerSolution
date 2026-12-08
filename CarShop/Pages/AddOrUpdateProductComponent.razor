@@ -1,0 +1,86 @@
+﻿@page "/add-product"
+@using CarShopSharedLibrary.Models
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-6">
+            <EditForm Model="MyProduct" FormName="AddProductForm" Enhance OnValidSubmit="HandleSaveProduct">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="card">
+                    <div class="card-header">Add Product</div>
+
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="name">Product Name</label>
+                            <InputText id="name" class="form-control" @bind-Value="MyProduct.Name" />
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="price">Price</label>
+                            <InputNumber id="price" class="form-control" @bind-Value="MyProduct.Price" />
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="quantity">Quantity</label>
+                            <InputNumber id="quantity" class="form-control" @bind-Value="MyProduct.Quantity" />
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="description">Description</label>
+                            <InputTextArea id="description" class="form-control" @bind-Value="MyProduct.Description" />
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <label for="image">Product Image</label>
+                            <InputFile id="image" class="form-control" OnChange="HandleImageUpload" accept=".png,.jpg,.jpeg" />
+                        </div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="form-group mt-2">
+                            @if (ShowSaveButton)
+                            {
+                                <button type="submit" class="btn btn-outline-primary">
+                                    <i class="fa fa-plus"></i> Save Product
+                                </button>
+                            }
+                            <BussyButtonComponent ShowBussyButton="ShowBussyButton" />
+                        </div>
+                    </div>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    Products MyProduct = new();
+    public bool ShowSaveButton { get; set; } = true;
+    public bool ShowBussyButton { get; set; } = false;
+
+    async Task HandleSaveProduct()
+    {
+        ShowSaveButton = false;
+        ShowBussyButton = true;
+
+        // Call your client product service here to POST MyProduct to CarShopServer
+
+        ShowBussyButton = false;
+        ShowSaveButton = true;
+    }
+
+    async Task HandleImageUpload(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file is null) return;
+
+        // Limit file size to 5 MB to prevent memory errors
+        using var stream = file.OpenReadStream(maxAllowedSize: 5 * 1024 * 1024);
+        var buffer = new byte[file.Size];
+        await stream.ReadExactlyAsync(buffer);
+
+        MyProduct.Base64Img = $"data:{file.ContentType};base64,{Convert.ToBase64String(buffer)}";
+    }
+}

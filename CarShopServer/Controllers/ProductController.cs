@@ -6,14 +6,8 @@ namespace CarShopServer.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class ProductController : ControllerBase
+    public class ProductController(Iproduct productService) : ControllerBase
     {
-        private readonly Iproduct productService;
-
-        public ProductController(Iproduct producService)
-        {
-            this.productService = producService;
-        }
         [HttpGet]
         public async Task<IActionResult> GetAllProducts(bool featuredProducts)
         {
