@@ -1,3 +1,4 @@
+using CarShopSharedLibrary.Contracts;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
@@ -12,7 +13,7 @@ namespace CarShop
             builder.RootComponents.Add<HeadOutlet>("head::after");
 
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
-
+            builder.Sevices.AddScoped<Iproduct, ClientServices>();
             await builder.Build().RunAsync();
         }
     }

@@ -57,8 +57,8 @@
 <MessageDialog @ref="messageDialog" /></MessageDialog>
 
 @code {
-        Products MyProduct = new();
-MessageDialog? messageDialog;
+    Products MyProduct = new();
+    MessageDialog? messageDialog;
     public bool ShowSaveButton { get; set; } = true;
     public bool ShowBussyButton { get; set; } = false;
 
@@ -71,8 +71,17 @@ MessageDialog? messageDialog;
             messageDialog!.SetDialogValues("Error", "Please upload an image for the product.", "error");
             setMessageDialog();
             return;
-    }
+        }
 
+        var (flag, messasge) = await ProductService.AddProduct(MyProduct);
+        if(flag)
+            messageDialog!.SetDialogValues("Success", messasge);
+        else
+            messageDialog!.SetDialogValues("Danger", messasge);
+        SetMessageDialog();
+        return;
+
+    }
     async Task HandleImageUpload(InputFileChangeEventArgs e)
     {
         var file = e.File;
