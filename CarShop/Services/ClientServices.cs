@@ -1,38 +1,52 @@
-﻿using CarShopSharedLibrary.Models;
-using CarShopSharedLibrary.Contracts;
-using CarShopSharedLibrary.Responses
-
+﻿using CarShopSharedLibrary.Contracts;
+using CarShopSharedLibrary.Models;
+using CarShopSharedLibrary.Responses;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace CarShop.Services
 {
-    public class ClientServices(HttpClient httpClient):Iproduct
+    public class ClientServices(HttpClient httpClient) : Iproduct
     {
         private const string BaseUrl = "api/product";
 
-        private static string SerializedObj(object modelObject) => JsonSerializer.Serialize(modelObject, JsonOptions());
+        private static string SerializeObj(object modelObject) =>JsonSerializer.Serialize(modelObject, JsonOptions());
 
-        private static  T deserializeJsonString<T>(string jsonString) => JsonSerializer.Deserialize<T>(jsonString, JsonOptions())!;
+        private static T DeserializeJsonString<T>(string jsonString) => JsonSerializer.Deserialize<T>(jsonString, JsonOptions())!;
 
-        private static stringContent GenerateStringContent(string serialiazedObj) => new(serialiazedObj, System.Text.Encoding.UTF8, "application/json");
+        private static StringContent GenerateStringContent(string serializedObj) => new(serializedObj, System.Text.Encoding.UTF8, "application/json");
 
-        private static IEnumerable<T> DesserializeJsonStringList<T>(string jsonString) => JsonSerializer.Deserialize<IEnumerable<T>>(jsonString, JsonOptions())!;)
+        private static IList<T> DeserializeJsonStringList<T>(string jsonString) => JsonSerializer.Deserialize<IList<T>>(jsonString, JsonOptions())!;
+
         private static JsonSerializerOptions JsonOptions()
-            {
+        {
             return new JsonSerializerOptions
             {
-            AllowTrailingCommas = true,
-                propertyNameCaseInsensitive = true,
-                ProperNameNamingPolicy = JsonNamingPolicy.CamelCase
+                AllowTrailingCommas = true,
+                PropertyNameCaseInsensitive = true,
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip
-        };
+            };
         }
-        public Task<ServiceResponse> AddProduct(Products model)
+
+        public async Task<ServiceResponse> AddProducts(Products model)
         {
-            throw new NotImplementedException();
+            var response = await httpClient.PostAsync(BaseUrl, GenerateStringContent(SerializeObj(model)));
+            if (!response.IsSuccessStatusCode)
+                return new ServiceResponse(false, "Error occurred. Try again later....!");
+
+            var apiResponse = await response.Content.ReadAsStringAsync();
+            return DeserializeJsonString<ServiceResponse>(apiResponse);
         }
-        public Task<List<Product>> GetProducts(bool featuredProducts)
+
+        public async Task<List<Products>> GetAllProducts(bool featuredProducts)
         {
-            throw new NotImplementedException();
+            var results = await httpClient.GetAsync($"{BaseUrl}?featured={featuredProducts}");
+            if (!results.IsSuccessStatusCode)
+                return [];
+
+            var result = await results.Content.ReadAsStringAsync();
+            return [.. DeserializeJsonStringList<Products>(result)];
         }
     }
 }
